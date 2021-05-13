@@ -7,7 +7,7 @@
  * @date: 11/22/2015
  */
 
-// #define ESP8266
+#define ESP8266
 
 #ifdef ESP8266
 #define FASTLED_ESP8266_D1_PIN_ORDER
@@ -18,37 +18,65 @@
 
 #ifdef ESP8266
 #define FASTLED_ESP8266_D1_PIN_ORDER
-#define DATA_PIN D6
+#define DATA_PIN_1 D6
+#define DATA_PIN_2 D7
 #define ANALOG_PIN A0
 #define serialRate 1000000
 #else
-#define DATA_PIN 6
+#define DATA_PIN_1 6
+#define DATA_PIN_2 7
 #define ANALOG_PIN A7
 // Baudrate, higher rate allows faster refresh rate and more LEDs (defined in /etc/boblight.conf)
 #define serialRate 250000
 #endif
-#define NUM_LEDS 145
+// #define NUM_LEDS 145
+#define NUM_LEDS_OUTPUT_1 80
+#define NUM_LEDS_OUTPUT_2 65
+
+CFastLED FastLED1;
+CFastLED FastLED2;
+CFastLED FasltLED = FastLED1;
+#undef LEDS
 
 // Adalight sends a "Magic Word" (defined in /etc/boblight.conf) before sending the pixel data
 uint8_t prefix[] = {'A', 'd', 'a'}, hi, lo, chk, i;
 
 // Initialise LED-array
-CRGB leds[NUM_LEDS];
+CRGB leds[NUM_LEDS_OUTPUT_1+NUM_LEDS_OUTPUT_2];
 
-#define UPDATE_BRIGHTNESS_MANUALLY
+// #define UPDATE_BRIGHTNESS_MANUALLY
 
 void setup() {
   // Use NEOPIXEL to keep true colors
-  FastLED.addLeds<NEOPIXEL, DATA_PIN>(leds, NUM_LEDS);
-  
+  FasltLED = FastLED1;
+  FastLED1.addLeds<NEOPIXEL, DATA_PIN_1>(leds, NUM_LEDS_OUTPUT_1);
+  FasltLED = FastLED2;
+  FastLED2.addLeds<NEOPIXEL, DATA_PIN_2>(leds, NUM_LEDS_OUTPUT_1, NUM_LEDS_OUTPUT_2);
+  #undef FastLED
+
   // Initial RGB flash
-  LEDS.showColor(CRGB(255, 0, 0));
+  FasltLED = FastLED1;
+  FastLED1.showColor(CRGB(255, 0, 0));
+  FasltLED = FastLED2;
+  FastLED2.showColor(CRGB(255, 0, 0));
   delay(500);
-  LEDS.showColor(CRGB(0, 255, 0));
+
+  FasltLED = FastLED1;
+  FastLED1.showColor(CRGB(0, 255, 0));
+  FasltLED = FastLED2;
+  FastLED2.showColor(CRGB(0, 255, 0));
   delay(500);
-  LEDS.showColor(CRGB(0, 0, 255));
+
+  FasltLED = FastLED1;
+  FastLED1.showColor(CRGB(0, 0, 255));
+  FasltLED = FastLED2;
+  FastLED2.showColor(CRGB(0, 0, 255));
   delay(500);
-  LEDS.showColor(CRGB(0, 0, 0));
+
+  FasltLED = FastLED1;
+  FastLED1.showColor(CRGB(0, 0, 0));
+  FasltLED = FastLED2;
+  FastLED2.showColor(CRGB(0, 0, 0));
   
   Serial.begin(serialRate);
   // Send "Magic Word" string to host
@@ -124,7 +152,12 @@ void UpdateBrightness(bool force = false)
 void loop() { 
   // Wait for first byte of Magic Word
   for(i = 0; i < sizeof prefix; ++i) {
-    waitLoop: do{UpdateBrightness();} while (!Serial.available());
+    waitLoop: 
+    do{
+        #ifdef UPDATE_BRIGHTNESS_MANUALLY
+        UpdateBrightness();
+        #endif
+        } while (!Serial.available());
     // Check next byte in Magic Word
     if(prefix[i] == Serial.read()) continue;
     // otherwise, start over
@@ -145,9 +178,10 @@ void loop() {
     i=0;
     goto waitLoop;
   }
-  memset(leds, 0, NUM_LEDS * sizeof(struct CRGB));
+  memset(leds, 0, (NUM_LEDS_OUTPUT_1+NUM_LEDS_OUTPUT_2) * sizeof(struct CRGB));
   // Read the transmission data and set LED values
-  for (uint8_t i = 0; i < NUM_LEDS; i++) {
+
+  for (uint8_t i = 0; i < (NUM_LEDS_OUTPUT_1+NUM_LEDS_OUTPUT_2); i++) {
     byte r, g, b;    
     while(!Serial.available());
     r = Serial.read();
@@ -163,6 +197,11 @@ void loop() {
   UpdateBrightness(true);
   #else
   // Shows new values
-  FastLED.show();
+  FasltLED = FastLED1;
+  FastLED1.show();
+
+  FasltLED = FastLED2;
+  FastLED2.show();
   #endif
 }
+
