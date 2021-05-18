@@ -10,14 +10,14 @@
 #define ESP8266
 
 #ifdef ESP8266
-#define FASTLED_ESP8266_D1_PIN_ORDER
+// #define FASTLED_ESP8266_D1_PIN_ORDER
 #endif
 
 #include <FastLED.h>
 
 
 #ifdef ESP8266
-#define FASTLED_ESP8266_D1_PIN_ORDER
+// #define FASTLED_ESP8266_D1_PIN_ORDER
 #define DATA_PIN_1 D6
 #define DATA_PIN_2 D7
 #define ANALOG_PIN A0
