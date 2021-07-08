@@ -30,12 +30,12 @@
 #define serialRate 250000
 #endif
 // #define NUM_LEDS 145
-#define NUM_LEDS_OUTPUT_1 80
-#define NUM_LEDS_OUTPUT_2 65
+#define NUM_LEDS_OUTPUT_1 65
+#define NUM_LEDS_OUTPUT_2 80
 
-CFastLED FastLED1;
-CFastLED FastLED2;
-CFastLED FasltLED = FastLED1;
+// CFastLED FastLED;
+// CFastLED FastLED;
+// CFastLED 
 #undef LEDS
 
 // Adalight sends a "Magic Word" (defined in /etc/boblight.conf) before sending the pixel data
@@ -47,44 +47,35 @@ CRGB leds[NUM_LEDS_OUTPUT_1+NUM_LEDS_OUTPUT_2];
 // #define UPDATE_BRIGHTNESS_MANUALLY
 
 void setup() {
-  // Use NEOPIXEL to keep true colors
-  FasltLED = FastLED1;
-  FastLED1.addLeds<NEOPIXEL, DATA_PIN_1>(leds, NUM_LEDS_OUTPUT_1);
-  FasltLED = FastLED2;
-  FastLED2.addLeds<NEOPIXEL, DATA_PIN_2>(leds, NUM_LEDS_OUTPUT_1, NUM_LEDS_OUTPUT_2);
-  #undef FastLED
+  // Use NEOPIXEL to keep true colors  
+  FastLED.addLeds<NEOPIXEL, DATA_PIN_1>(leds, NUM_LEDS_OUTPUT_1);  
+  FastLED.addLeds<NEOPIXEL, DATA_PIN_2>(leds, NUM_LEDS_OUTPUT_1, NUM_LEDS_OUTPUT_2);
 
-  // Initial RGB flash
-  FasltLED = FastLED1;
-  FastLED1.showColor(CRGB(255, 0, 0));
-  FasltLED = FastLED2;
-  FastLED2.showColor(CRGB(255, 0, 0));
+  // Initial RGB flash  
+  FastLED.showColor(CRGB(255, 0, 0));
   delay(500);
 
-  FasltLED = FastLED1;
-  FastLED1.showColor(CRGB(0, 255, 0));
-  FasltLED = FastLED2;
-  FastLED2.showColor(CRGB(0, 255, 0));
+  FastLED.showColor(CRGB(0, 255, 0));
   delay(500);
 
-  FasltLED = FastLED1;
-  FastLED1.showColor(CRGB(0, 0, 255));
-  FasltLED = FastLED2;
-  FastLED2.showColor(CRGB(0, 0, 255));
+  FastLED.showColor(CRGB(0, 0, 255));
   delay(500);
 
-  FasltLED = FastLED1;
-  FastLED1.showColor(CRGB(0, 0, 0));
-  FasltLED = FastLED2;
-  FastLED2.showColor(CRGB(0, 0, 0));
+  FastLED.showColor(CRGB(0, 0, 0));
   
   Serial.begin(serialRate);
   // Send "Magic Word" string to host
   Serial.print("Ada\n");
 
   pinMode(ANALOG_PIN,INPUT);
+
+  #ifdef ESP8266
+  pinMode(BUILTIN_LED,OUTPUT);
+  digitalWrite(BUILTIN_LED,LOW);
+  #endif
 }
 
+#ifdef UPDATE_BRIGHTNESS_MANUALLY
 unsigned long prevUpdate = 0;
 #define UPDATE_DELAY 100
 
@@ -148,6 +139,7 @@ void UpdateBrightness(bool force = false)
         #endif
     }
 }
+#endif
 
 void loop() { 
   // Wait for first byte of Magic Word
@@ -196,12 +188,8 @@ void loop() {
   #ifdef UPDATE_BRIGHTNESS_MANUALLY
   UpdateBrightness(true);
   #else
-  // Shows new values
-  FasltLED = FastLED1;
-  FastLED1.show();
-
-  FasltLED = FastLED2;
-  FastLED2.show();
+  // Shows new values  
+  FastLED.show();
   #endif
 }
 
