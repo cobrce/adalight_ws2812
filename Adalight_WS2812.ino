@@ -30,8 +30,8 @@
 #define serialRate 250000
 #endif
 // #define NUM_LEDS 145
-#define NUM_LEDS_OUTPUT_1 65
-#define NUM_LEDS_OUTPUT_2 80
+#define NUM_LEDS_OUTPUT_1 80
+#define NUM_LEDS_OUTPUT_2 0
 
 // CFastLED FastLED;
 // CFastLED FastLED;
@@ -49,7 +49,7 @@ CRGB leds[NUM_LEDS_OUTPUT_1+NUM_LEDS_OUTPUT_2];
 void setup() {
   // Use NEOPIXEL to keep true colors  
   FastLED.addLeds<NEOPIXEL, DATA_PIN_1>(leds, NUM_LEDS_OUTPUT_1);  
-  FastLED.addLeds<NEOPIXEL, DATA_PIN_2>(leds, NUM_LEDS_OUTPUT_1, NUM_LEDS_OUTPUT_2);
+  // FastLED.addLeds<NEOPIXEL, DATA_PIN_2>(leds, NUM_LEDS_OUTPUT_1, NUM_LEDS_OUTPUT_2);
 
   // Initial RGB flash  
   FastLED.showColor(CRGB(255, 0, 0));
