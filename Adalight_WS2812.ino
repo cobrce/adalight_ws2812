@@ -30,7 +30,7 @@
 #define serialRate 250000
 #endif
 // #define NUM_LEDS 145
-#define NUM_LEDS_OUTPUT_1 80
+#define NUM_LEDS_OUTPUT_1 90
 #define NUM_LEDS_OUTPUT_2 0
 
 // CFastLED FastLED;
