@@ -14,6 +14,10 @@
 #endif
 
 #include <FastLED.h>
+#include "FastLED_RGBW.h"
+
+
+// #define RGBW
 
 
 #ifdef ESP8266
@@ -42,14 +46,22 @@
 uint8_t prefix[] = {'A', 'd', 'a'}, hi, lo, chk, i;
 
 // Initialise LED-array
+#ifdef RGBW
+CRGBW leds[NUM_LEDS_OUTPUT_1 + NUM_LEDS_OUTPUT_2];
+CRGB *ledsRGB = (CRGB *) &leds[0];
+#else
 CRGB leds[NUM_LEDS_OUTPUT_1+NUM_LEDS_OUTPUT_2];
-
+#endif
 // #define UPDATE_BRIGHTNESS_MANUALLY
 
 void setup() {
-  // Use NEOPIXEL to keep true colors  
-  FastLED.addLeds<NEOPIXEL, DATA_PIN_1>(leds, NUM_LEDS_OUTPUT_1);  
+#ifdef RGBW
+  FastLED.addLeds<SK6812, DATA_PIN_2>(ledsRGB,getRGBWsize(NUM_LEDS_OUTPUT_1));
+#else
+  // Use NEOPIXEL to keep true colors
+  FastLED.addLeds<NEOPIXEL, DATA_PIN_1>(leds, NUM_LEDS_OUTPUT_1);
   // FastLED.addLeds<NEOPIXEL, DATA_PIN_2>(leds, NUM_LEDS_OUTPUT_1, NUM_LEDS_OUTPUT_2);
+#endif
 
   // Initial RGB flash  
   FastLED.showColor(CRGB(255, 0, 0));
@@ -181,9 +193,16 @@ void loop() {
     g = Serial.read();
     while(!Serial.available());
     b = Serial.read();
+    #ifdef RGBW
+    leds[i].w = MIN(MIN(r,g),b);
+    leds[i].r = r - leds[i].w;
+    leds[i].g = g - leds[i].w;
+    leds[i].b = b - leds[i].w;
+    #else
     leds[i].r = r;
     leds[i].g = g;
     leds[i].b = b;
+    #endif
   }
   #ifdef UPDATE_BRIGHTNESS_MANUALLY
   UpdateBrightness(true);
