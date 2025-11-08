@@ -63,6 +63,17 @@ CRGB leds[NUM_LEDS_OUTPUT_1+NUM_LEDS_OUTPUT_2];
 #endif
 // #define UPDATE_BRIGHTNESS_MANUALLY
 
+
+void fillColors(uint8_t r,uint8_t g,uint8_t b)
+{
+  for (uint8_t i = 0; i < (NUM_LEDS_OUTPUT_1+NUM_LEDS_OUTPUT_2); i++) {
+    leds[i].w = 0;
+    leds[i].r = r;
+    leds[i].g = g;
+    leds[i].b = b;
+  }
+}
+
 void setup() {
 #ifdef RGBW
   FastLED.addLeds<SK6812, DATA_PIN_2>(ledsRGB,getRGBWsize(NUM_LEDS_OUTPUT_2));
@@ -73,6 +84,22 @@ void setup() {
 #endif
 
   // Initial RGB flash  
+  #ifdef RGBW
+  fillColors(255,0,0);
+  FastLED.show();
+  delay(500);
+
+  fillColors(0,255,0);
+  FastLED.show();
+  delay(500);
+
+  fillColors(0,0,255);
+  FastLED.show();
+  delay(500);
+
+  fillColors(0,0,0);
+  FastLED.show();
+  #else
   FastLED.showColor(CRGB(255, 0, 0));
   delay(500);
 
@@ -83,6 +110,7 @@ void setup() {
   delay(500);
 
   FastLED.showColor(CRGB(0, 0, 0));
+  #endif
   
   Serial.begin(serialRate);
   // Send "Magic Word" string to host
