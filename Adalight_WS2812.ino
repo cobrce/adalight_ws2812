@@ -17,11 +17,15 @@
 #include "FastLED_RGBW.h"
 
 
-// #define RGBW
+#define RGBW
 
 
 #ifdef ESP8266
 // #define FASTLED_ESP8266_D1_PIN_ORDER
+#ifndef D6
+#define D6 12
+#define D7 13
+#endif
 #define DATA_PIN_1 D6
 #define DATA_PIN_2 D7
 #define ANALOG_PIN A0
@@ -34,8 +38,13 @@
 #define serialRate 250000
 #endif
 // #define NUM_LEDS 145
+#ifdef RGBW
+#define NUM_LEDS_OUTPUT_1 0
+#define NUM_LEDS_OUTPUT_2 (37+20+20+14+14)
+#else
 #define NUM_LEDS_OUTPUT_1 90
 #define NUM_LEDS_OUTPUT_2 0
+#endif
 
 // CFastLED FastLED;
 // CFastLED FastLED;
@@ -56,7 +65,7 @@ CRGB leds[NUM_LEDS_OUTPUT_1+NUM_LEDS_OUTPUT_2];
 
 void setup() {
 #ifdef RGBW
-  FastLED.addLeds<SK6812, DATA_PIN_2>(ledsRGB,getRGBWsize(NUM_LEDS_OUTPUT_1));
+  FastLED.addLeds<SK6812, DATA_PIN_2>(ledsRGB,getRGBWsize(NUM_LEDS_OUTPUT_2));
 #else
   // Use NEOPIXEL to keep true colors
   FastLED.addLeds<NEOPIXEL, DATA_PIN_1>(leds, NUM_LEDS_OUTPUT_1);
