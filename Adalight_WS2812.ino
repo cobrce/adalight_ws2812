@@ -231,10 +231,23 @@ void loop() {
     while(!Serial.available());
     b = Serial.read();
     #ifdef RGBW
-    leds[i].w = MIN(MIN(r,g),b);
-    leds[i].r = r - leds[i].w;
-    leds[i].g = g - leds[i].w;
-    leds[i].b = b - leds[i].w;
+    // leds[i].w = MIN(MIN(r,g),b);
+    // leds[i].r = r - leds[i].w;
+    // leds[i].g = g - leds[i].w;
+    // leds[i].b = b - leds[i].w;
+
+    if (r == g &&  r == b)
+    {
+      leds[i].w = r;
+      r = g = b = 0;
+    }
+    else
+    {
+      leds[i].w = 0;
+    }
+    leds[i].r = r;
+    leds[i].g = g;
+    leds[i].b = b;
     #else
     leds[i].r = r;
     leds[i].g = g;
