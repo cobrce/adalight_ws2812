@@ -236,7 +236,7 @@ void loop() {
     // leds[i].g = g - leds[i].w;
     // leds[i].b = b - leds[i].w;
 
-    if (r == g &&  r == b)
+    if (r == g &&  r == b && r > 50) // trying to diagnose why white led's are blinking (maybe because of low values)
     {
       leds[i].w = r;
       r = g = b = 0;
