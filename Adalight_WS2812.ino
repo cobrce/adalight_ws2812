@@ -46,6 +46,7 @@
 #define NUM_LEDS_OUTPUT_2 0
 #endif
 
+#define EXTRA_LEDS 4
 // CFastLED FastLED;
 // CFastLED FastLED;
 // CFastLED 
@@ -57,9 +58,13 @@ uint8_t prefix[] = {'A', 'd', 'a'}, hi, lo, chk, i;
 // Initialise LED-array
 #ifdef RGBW
 CRGBW leds[NUM_LEDS_OUTPUT_1 + NUM_LEDS_OUTPUT_2];
-CRGB *ledsRGB = (CRGB *) &leds[0];
+CRGB *ledsRGB = (CRGB *) &leds[NUM_LEDS_OUTPUT_1];
 #else
 CRGB leds[NUM_LEDS_OUTPUT_1+NUM_LEDS_OUTPUT_2];
+#endif
+
+#ifdef EXTRA_LEDS
+CRGB extraLeds[EXTRA_LEDS];
 #endif
 // #define UPDATE_BRIGHTNESS_MANUALLY
 
@@ -72,6 +77,14 @@ void fillColors(uint8_t r,uint8_t g,uint8_t b)
     leds[i].g = g;
     leds[i].b = b;
   }
+  #ifdef EXTRA_LEDS
+  for (uint8_t i = 0; i < (EXTRA_LEDS); i++) 
+  {
+    extraLeds[i].r = r;
+    extraLeds[i].g = g;
+    extraLeds[i].b = b;
+  }
+  #endif
 }
 
 void setup() {
@@ -82,6 +95,11 @@ void setup() {
   FastLED.addLeds<NEOPIXEL, DATA_PIN_1>(leds, NUM_LEDS_OUTPUT_1);
   // FastLED.addLeds<NEOPIXEL, DATA_PIN_2>(leds, NUM_LEDS_OUTPUT_1, NUM_LEDS_OUTPUT_2);
 #endif
+
+
+#if EXTRA_LEDS // using the WRGB in main strip and extra RGB in secondary lighting
+FastLED.addLeds<NEOPIXEL, DATA_PIN_1>(extraLeds, EXTRA_LEDS);
+#endif 
 
   // Initial RGB flash  
   #ifdef RGBW
@@ -190,6 +208,13 @@ void UpdateBrightness(bool force = false)
 }
 #endif
 
+void CopyColors(CRGB *dst, CRGBW *src)
+{
+  dst->r = (src->r * 2) > 255 ? 255 : (src->r * 2);
+  dst->g = (src->g * 2) > 255 ? 255 : (src->g * 2);
+  dst->b = (src->b * 2) > 255 ? 255 : (src->b * 2);
+}
+
 void loop() { 
   // Wait for first byte of Magic Word
   for(i = 0; i < sizeof prefix; ++i) {
@@ -254,6 +279,10 @@ void loop() {
     leds[i].b = b;
     #endif
   }
+  CopyColors(&extraLeds[0], &leds[7]);
+  CopyColors(&extraLeds[1], &leds[0]);
+  CopyColors(&extraLeds[2], &leds[104]);
+  CopyColors(&extraLeds[3], &leds[97]);
   #ifdef UPDATE_BRIGHTNESS_MANUALLY
   UpdateBrightness(true);
   #else
